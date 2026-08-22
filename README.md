@@ -22,7 +22,7 @@ Thickening all canonical cells to this scale converts their boundary into nonrep
 
 ## Keywords
 
-quadratic, cost, replicable, distribution, estimation, estimating, symbols, expected, total-variation
+replicability, distribution estimation, sample complexity lower bounds, total variation distance, reproducibility, algorithmic stability
 
 ## Files
 

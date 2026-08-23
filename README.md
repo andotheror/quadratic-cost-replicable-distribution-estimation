@@ -26,6 +26,5 @@ replicability, distribution estimation, sample complexity lower bounds, total va
 
 ## Files
 
-- `main_old_2026-08-13.pdf`, the paper as first published, with its OpenTimestamps proof `main_old_2026-08-13.pdf.ots`.
-- source: `aistats2027.sty`, `appendix.tex`, `main.tex`, `references.bib`.
-- also: `main.bbl`.
+- source: `aistats2027.sty`, `appendix.tex`, `main_2026-08-13.tex`, `references.bib`.
+- also: `main_2026-08-13.bbl`, `main_2026-08-13.pdf`.

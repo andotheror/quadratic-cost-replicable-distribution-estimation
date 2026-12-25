@@ -1,3 +1,27 @@
+\section{A parallel-volume lemma}
+\label{app:parallel}
+
+Let $E$ be a measurable subset of a compact Riemannian manifold and suppose
+$\mu(\overline E\setminus E)=0$.
+For $t>0$, set $V(t)=\mu(E_t)$.
+The length-space property gives $(E_t)_h=E_{t+h}$ for $t,h>0$.
+For any sequence $h_n\downarrow0$, Fatou's lemma therefore gives
+\begin{multline*}
+ \int_0^R\Per_\mu(E_t)dt
+ \le {}\\
+ \liminf_{n\to\infty}\frac1{h_n}
+       \int_0^R\bigl(V(t+h_n)-V(t)\bigr)dt.
+\end{multline*}
+The expression inside the lower limit equals
+\begin{multline*}
+ \frac1{h_n}\int_R^{R+h_n}V(t)dt\\
+ {}-\frac1{h_n}\int_0^{h_n}V(t)dt.
+\end{multline*}
+Monotone convergence of the open neighborhoods gives
+$V(0+)=\mu(\overline E)=\mu(E)$ and
+$V(R+)=\mu(\{x:\dist(x,E)\le R\})$.
+Taking the two one-sided averages proves \eqref{eq:coarea}.
+
 \section{Full proof of the partition principle}
 \label{app:generic}
 
@@ -35,31 +59,34 @@ Fubini's theorem therefore gives
  \qquad
  \E_rD_r\le\rho.
 \]
-By Markov's inequality,
-\[
- \Pr_r\{L_r>3\alpha\}<\frac13,
- \qquad
- \Pr_r\{D_r>3\rho\}<\frac13.
-\]
-There is consequently a fixed seed $r$ for which both inequalities in \eqref{eq:goodseed} hold.
+Since
+$\E_r[L_r/\alpha+D_r/\rho]\le2$, there is a fixed seed $r$ for which
+$L_r/\alpha+D_r/\rho\le2$.
+In particular, both inequalities in \eqref{eq:goodseed} hold.
 We fix it below and suppress $r$ from the notation.
 
 \subsection{Canonical cells and coverage}
 
+The set of levels $t$ for which $\mu\{h_y=t\}>0$ is countable for each $y$.
+Because $\cY_r$ is finite, choose one
+$\tau\in(2/3,3/4)$ outside the union of these exceptional sets.
 For every $y\in\cY_r$, define the open canonical cell
 \[
- F_y=\{\theta:h_y(\theta)>3/4\}.
+ F_y=\{\theta:h_y(\theta)>\tau\}.
 \]
+Continuity of $h_y$ shows that
+$\partial F_y\subseteq\{h_y=\tau\}$, so
+$\mu(\overline F_y\setminus F_y)=0$.
 Distinct canonical cells are disjoint.
-If $\theta\notin\cup_yF_y$, every coordinate of the probability vector $(h_y(\theta))_y$ is at most $3/4$.
+If $\theta\notin\cup_yF_y$, every coordinate of the probability vector $(h_y(\theta))_y$ is below $3/4$.
 Among probability vectors with this constraint, the squared $\ell_2$ norm is maximized by $(3/4,1/4,0,\ldots)$.
 Thus
 \[
  1-\sum_yh_y(\theta)^2\ge 1-\frac{10}{16}=\frac38.
 \]
-Since $D_r\le3\rho$,
+Since $D_r\le2\rho$,
 \begin{equation}
- \mu(N)\le8\rho,
+ \mu(N)\le\frac{16}{3}\rho\le6\rho,
  \qquad
  N:=M\setminus\bigcup_yF_y.
  \label{eq:noncan-volume}
@@ -75,7 +102,7 @@ If $\theta\in\overline{G_{y,t}}$, choose a sequence $\phi_n\in F_y$ with
 $\dist(\theta,\phi_n)\le t+o(1)$.
 Equation~\eqref{eq:app-event} and continuity give
 \begin{equation}
- h_y(\theta)\ge 3/4-\eta=\beta>1/2.
+ h_y(\theta)\ge \tau-\eta=\beta>1/2.
  \label{eq:app-beta}
 \end{equation}
 It follows that the closures of $G_{y,t}$ and $G_{z,t}$ are disjoint when $y\ne z$.
@@ -84,7 +111,7 @@ It follows that the closures of $G_{y,t}$ and $G_{z,t}$ are disjoint when $y\ne 
 
 For any $t\in[0,R]$, disjointness and \eqref{eq:app-beta} give
 \begin{align}
- 3\alpha
+ 2\alpha
  &\ge \int_M\sum_y h_y(\theta)\ell(y,\theta)d\mu(\theta)\nonumber\\
  &\ge \beta\sum_y\int_{G_{y,t}}\ell(y,\theta)d\mu(\theta).
  \label{eq:app-dist}
@@ -99,16 +126,16 @@ Empty cells are omitted.
 Equation~\eqref{eq:app-dist} implies
 \begin{equation}
  \sum_{y\notin\cG_t}\mu(G_{y,t})
- \le\frac{3}{\beta K}.
+ \le\frac{2}{\beta K}.
  \label{eq:app-badmass}
 \end{equation}
 The thickened cells contain the original canonical cells, so \eqref{eq:noncan-volume} and \eqref{eq:app-badmass} yield
 \begin{equation}
  \sum_{y\in\cG_t}\mu(G_{y,t})
- \ge 1-8\rho-\frac{3}{\beta K}.
+ \ge 1-6\rho-\frac{2}{\beta K}.
  \label{eq:app-goodmass}
 \end{equation}
-For $K\ge32$, $\eta<1/4$, and sufficiently small universal $\rho$, the right side is at least a positive universal constant $c_*$.
+For $K\ge4$, $\eta<1/12$, and sufficiently small universal $\rho$, the right side is at least a positive universal constant $c_*$.
 
 Fix $y\in\cG_t$.
 Markov's inequality within the cell gives
@@ -129,34 +156,35 @@ Assumption 3, \eqref{eq:app-goodmass}, and \eqref{eq:app-cellsmall} now show tha
  \label{eq:app-per}
 \end{equation}
 
-\subsection{Boundary points are noncanonical}
+\subsection{Closed shells are noncanonical}
 
-Fix $t\in(0,R]$ and $\theta\in\partial G_{y,t}$.
-Then $\theta\notin F_y$, since every point of the open set $F_y$ is interior to $G_{y,t}$.
-If $\theta\in F_z$ for some $z\ne y$, then $h_z(\theta)>3/4$ while \eqref{eq:app-beta} gives $h_y(\theta)\ge\beta>1/2$.
-This is impossible.
-Thus $\theta\in N$.
-More generally, every point of the shell $G_{y,R}\setminus F_y$ is on the boundary of $G_{y,t}$ at
-$t=\dist(\theta,F_y)$ and belongs to $N$ by the same argument.
-The shells for distinct $y$ are disjoint because the closures of $G_{y,R}$ are disjoint.
+Write
+$\overline G_{y,R}=\{\theta:\dist(\theta,F_y)\le R\}$.
+If $\theta\in\overline G_{y,R}\setminus F_y$, then
+\eqref{eq:app-beta} gives $h_y(\theta)\ge\beta$.
+If this point belonged to $F_z$ for $z\ne y$, we would also have
+$h_z(\theta)>\tau$.
+This is impossible because $\beta+\tau>1$.
+Thus every closed shell is contained in $N$.
+The closed shells for distinct $y$ are disjoint because
+$\overline G_{y,R}$ and $\overline G_{z,R}$ are disjoint.
 Consequently,
 \begin{equation}
- \sum_y\mu(G_{y,R}\setminus F_y)\le\mu(N)\le8\rho.
+ \sum_y\mu(\overline G_{y,R}\setminus F_y)\le\mu(N)\le6\rho.
  \label{eq:app-shell}
 \end{equation}
 
-The distance function to a set has metric gradient one almost everywhere outside its closure.
-The coarea formula, first for regular distance levels and then by approximation, gives
+The null-boundary property of $F_y$ and the parallel-volume lemma give
 \begin{equation}
  \int_0^R\Per_\mu(G_{y,t})dt
- \le\mu(G_{y,R}\setminus F_y).
+ \le\mu(\overline G_{y,R}\setminus F_y).
  \label{eq:app-coarea}
 \end{equation}
 Summing \eqref{eq:app-coarea}, using \eqref{eq:app-shell}, and integrating \eqref{eq:app-per} gives
 \[
  c_*R\lambda
  \le\int_0^R\sum_y\Per_\mu(G_{y,t})dt
- \le8\rho.
+ \le6\rho.
 \]
 This is \eqref{eq:generic} and completes the proof of Proposition~\ref{prop:generic}.
 
@@ -165,17 +193,18 @@ This is \eqref{eq:generic} and completes the proof of Proposition~\ref{prop:gene
 
 We prove Lemma~\ref{lem:kl}.
 For brevity, write $c_i=\cos\theta_i$, $c'_i=\cos\phi_i$, and similarly $s_i,s'_i$.
-Since $a\le1/2$, every nonzero atom of $p_\phi$ is at least $1/(8d)$.
+Since $a\le1/2$, every atom of $p_\phi$ is at least $1/(2k)$.
 The inequality $\KL(p\Vert q)\le\chi^2(p,q)$ gives
 \begin{align*}
  \KL(p_\theta\Vert p_\phi)
  &\le \sum_{i,j}
  \frac{(p_\theta(i,j)-p_\phi(i,j))^2}{p_\phi(i,j)}\\
- &\le 8d\sum_{i=1}^d
- \frac{2a^2(c_i-c'_i)^2+2a^2(s_i-s'_i)^2}{16d^2}\\
- &=\frac{a^2}{d}\sum_{i=1}^d
+ &\le\frac{4a^2}{k}\sum_{i=1}^d
+ \big((c_i-c'_i)^2+(s_i-s'_i)^2\big)\\
+ &\le\frac{a^2}{d}\sum_{i=1}^d
  \big((c_i-c'_i)^2+(s_i-s'_i)^2\big).
 \end{align*}
+The last inequality uses $4d\le k$.
 The expression in parentheses is the squared chord length between two points on the unit circle.
 It is at most $\Delta_i^2$, proving \eqref{eq:kl}.
 
@@ -204,54 +233,43 @@ If
 then the triangle inequality in each signed pair gives
 \begin{equation}
  \norm{u_i-v(\theta_i)}_2
- \le\frac{2d}{a}L_i(\theta).
+ \le\frac{k}{2a}L_i(\theta).
  \label{eq:app-ui}
 \end{equation}
 
-We next record the radial projection fact used in \eqref{eq:decode}.
-For any $u\in\R^2$, there is an angle $\varphi$ such that, for every $\theta$,
-\begin{equation}
- \min\{1,\dist_\T(\theta,\varphi)\}
- \le\pi\norm{u-v(\theta)}_2.
- \label{eq:app-radial}
-\end{equation}
-If $\norm{u}_2<1/2$, the right side is at least $\pi/2$ and the claim is immediate.
-Otherwise choose $v(\varphi)=u/\norm{u}_2$.
-Then
-\[
- \norm{v(\theta)-v(\varphi)}_2
- \le2\norm{v(\theta)-u}_2.
-\]
-For an angular separation $x\in[0,\pi]$, the chord length is $2\sin(x/2)\ge2x/\pi$.
-Equation~\eqref{eq:app-radial} follows.
-
-Combining \eqref{eq:app-ui} and \eqref{eq:app-radial}, and summing over blocks, yields
+Set $W_i(\theta)=\min\{1,\norm{u_i-v(\theta_i)}_2\}$.
+Equation~\eqref{eq:app-ui} and summation over blocks yield
 \begin{align*}
  \TV(q,p_\theta)
- &=\frac12\sum_{i,j}|q(i,j)-p_\theta(i,j)|\\
- &\ge\frac{a}{4\pi d}\sum_{i=1}^d
- \min\{1,\dist_\T(\theta_i,\varphi_i)\}.
+ &\ge\frac12\sum_{i,j}|q(i,j)-p_\theta(i,j)|\\
+ &\ge\frac{a}{k}\sum_{i=1}^d W_i(\theta).
 \end{align*}
-Mass of $q$ on unused symbols only increases the left side, so the inequality holds for all $q\in\Delta_k$.
+The nonnegative contribution from the $k-4d$ leftover symbols was omitted, so the inequality holds for all $q\in\Delta_k$.
 
-For independent uniform angles $\Theta_i$, the circular distance to a fixed $\varphi_i$ is uniform on $[0,\pi]$.
-Thus, with $Z_i=\min\{1,\dist_\T(\Theta_i,\varphi_i)\}$,
-\[
- \mu_0:=\E Z_i
- =\frac1\pi\left(\int_0^1x\,dx+\int_1^\pi1\,dx\right)
- =1-\frac1{2\pi}.
-\]
+For a uniform angle $\Theta$, fix any $u\in\R^2$.
+If $\norm u_2\le1/2$, the reverse triangle inequality gives
+$\norm{u-v(\Theta)}_2\ge1/2$ surely.
+If $\norm u_2>1/2$, then on the half-circle opposite the direction of $u$ we have
+$\norm{u-v(\Theta)}_2\ge1$.
+In either case,
+\begin{equation}
+ \E\min\{1,\norm{u-v(\Theta)}_2\}\ge\frac12.
+ \label{eq:app-Wmean}
+\end{equation}
+The variables $W_i(\Theta)$ are independent, although their distributions need not be identical.
 If $\TV(q,p_\Theta)\le2K\alpha$ and $a=C_0\alpha$, then
 \[
- \frac1d\sum_iZ_i\le\frac{8\pi K}{C_0}.
+ \frac1d\sum_iW_i\le\frac{2Kk}{C_0d}
+ \le\frac{10K}{C_0}.
 \]
-Choose $C_0\ge16\pi K/\mu_0$.
+The second inequality uses $k/d\le5$ for $d\ge3$.
+Choose $C_0=40K$.
 Hoeffding's inequality gives
 \[
- \Pr\left\{\frac1d\sum_iZ_i\le\frac{\mu_0}{2}\right\}
- \le\exp\left(-\frac{\mu_0^2d}{2}\right).
+ \Pr\left\{\frac1d\sum_iW_i\le\frac14\right\}
+ \le e^{-d/8}.
 \]
-Taking $c_0=\mu_0^2/2$ proves \eqref{eq:smallbasin}.
+Taking $c_0=1/8$ proves \eqref{eq:smallbasin}.
 
 \section{Isoperimetry on the flat torus}
 \label{app:torus}
@@ -326,4 +344,8 @@ Rearranging and using $a=C_0\alpha$ gives
        \frac{d^2}{\alpha^2\rho^2}.
 \]
 Finally, for $k\ge8$, $d=\lfloor k/4\rfloor\ge k/8$.
+Every member of the family satisfies
+$\max_x|kp_\theta(x)-1|\le a=C_0\alpha$.
+Choose $C=C_0$ in \eqref{eq:localclass} and
+$\alpha_0\le1/(2C_0)$ to ensure $a\le1/2$.
 Increasing $k_0$ to ensure $d\ge d_0$ proves Theorem~\ref{thm:main}.

@@ -19,6 +19,7 @@
 \newtheorem{definition}[theorem]{Definition}
 
 \newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
 \newcommand{\R}{\mathbb R}
 \newcommand{\T}{\mathbb T}
 \newcommand{\TV}{d_{\mathrm{TV}}}
@@ -34,46 +35,79 @@
 \newcommand{\Oh}{\mathcal O}
 \newcommand{\Om}{\Omega}
 
-\hypersetup{pdftitle={The Quadratic Cost of Replicable Distribution Estimation},pdfauthor={Pahan Dewasurendra},pdfkeywords={quadratic, cost, replicable, distribution, estimation, estimating, symbols, expected, total-variation},pdfsubject={preprint}}
+\runningtitle{Replicable Distribution Estimation}
+\ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
 \begin{document}
-\runningauthor{}
 
 \twocolumn[
-\aistatstitle{The Quadratic Cost of Replicable Distribution Estimation}
+\aistatstitle{Sharp Rates for Replicable Distribution Estimation}
 
 \aistatsauthor{Pahan Dewasurendra}
 \aistatsaddress{Johns Hopkins University}
 ]
 
 \begin{abstract}
-Estimating a distribution on $k$ symbols to expected total-variation error $\alpha$ needs $\Theta(k/\alpha^2)$ samples. Under algorithmic replicability, the best known upper bound is $O(k^2\log(1/\rho)/(\alpha^2\rho^2))$. Bun et al. asked whether linear dependence on $k$ might be possible. Their sign-one-way-marginals lower bound, combined with a reduction recorded here, already implies a $\widetilde\Omega(k^2)$ lower bound for fixed accuracy and replicability. We prove the sharp parameter-dependent bound: every $\rho$-replicable estimator with expected error at most $\alpha$ requires \[ \Omega\!\left(\frac{k^2}{\alpha^2\rho^2}\right) \] samples, for all sufficiently small universal $\alpha$ and $\rho$. This removes the polylogarithmic loss in the fixed-parameter consequence and matches every polynomial dependence in the known upper bound. Our proof introduces an average-distortion partition principle. Fixing the public randomness turns a replicable estimator into canonical output cells. Expected accuracy does not bound every cell, so bounded-diameter partition arguments do not apply. Instead, we show that cells with low average distortion cover constant measure, that each such cell has exponentially small measure, and that Gaussian-profile isoperimetry forces total boundary $\Omega(\sqrt{k})$. The hard instances form a smooth toroidal family of categorical distributions. Nearby parameters generate statistically indistinguishable samples at scale $\sqrt{k}/(\alpha\sqrt m)$. Thickening all canonical cells to this scale converts their boundary into nonreplicability, yielding the result by coarea.
+Estimating a distribution on $k$ symbols to expected total-variation error $\alpha$ needs $\Theta(k/\alpha^2)$ samples.
+Under algorithmic replicability, the private-histogram conversion gives $O(k^2\log(1/\rho)/(\alpha^2\rho^2))$.
+A reduction from agnostic learning gives a lower bound matching the polynomial dependence on all three parameters up to logarithmic factors. We close the logarithmic gap on both sides.
+Every $\rho$-replicable estimator with expected error at most $\alpha$ requires
+\[
+  \Omega\!\left(\frac{k^2}{\alpha^2\rho^2}\right)
+\]
+samples, for all sufficiently small universal $\alpha$ and $\rho$.
+The lower bound is local: it already holds when every atom of the unknown distribution is within $O(\alpha/k)$ of $1/k$.
+It applies to arbitrary randomized estimators and matches every polynomial dependence in the known upper bound.
+Correlated sampling after smoothing empirical square roots removes the remaining logarithmic factor. For KL loss at accuracy $\varepsilon$ and failure probability $\delta$ the sharp sample size is $\Theta((k^2/\rho^2+\log k\log(1/\delta))/\varepsilon)$. For fixed R\'enyi order $s>1$, $k^{1-1/s}$ replaces $\log k$.
+Our proof introduces an average-distortion partition principle.
+Fixing the public randomness turns a replicable estimator into canonical output cells.
+Expected accuracy does not bound every cell, so bounded-diameter partition arguments do not apply.
+Instead, we show that cells with low average distortion cover constant measure, that each such cell has exponentially small measure, and that Gaussian-profile isoperimetry forces total boundary $\Omega(\sqrt{k})$.
+The hard instances form a smooth toroidal family of categorical distributions.
+Nearby parameters generate statistically indistinguishable samples at scale $\sqrt{k}/(\alpha\sqrt m)$.
+Thickening all canonical cells to this scale converts their boundary into nonreplicability, yielding the result by coarea.
 \end{abstract}
 
 \section{Introduction}
 
-Suppose two laboratories run the same randomized analysis with the same published random seed, but collect independent data from the same population. Algorithmic replicability asks that they return exactly the same answer with high probability \citep{impagliazzo2022}. Formally, an estimator $A$ using $m$ samples is $\rho$-replicable if, for every data distribution $p$,
+Suppose two laboratories run the same randomized analysis with the same published random seed, but collect independent data from the same population.
+Algorithmic replicability asks that they return exactly the same answer with high probability \citep{impagliazzo2022}.
+Formally, an estimator $A$ using $m$ samples is $\rho$-replicable if, for every data distribution $p$,
 \begin{equation}
  \Pr_{r,S,S'\sim p^m}\{A(S;r)=A(S';r)\}\ge 1-\rho .
  \label{eq:rep}
 \end{equation}
-The random string $r$ is shared and the samples $S,S'$ are independent. Exact agreement makes this requirement much stronger than ordinary concentration.
+The random string $r$ is shared and the samples $S,S'$ are independent.
+Exact agreement makes this requirement much stronger than ordinary concentration.
 
-We study the most basic nonparametric estimation problem. Given samples from an arbitrary distribution $p$ on $[k]$, output $\widehat p$ satisfying
+We study the most basic nonparametric estimation problem.
+Given samples from an arbitrary distribution $p$ on $[k]$, output $\widehat p$ satisfying
 \begin{equation}
  \E_{r,S}\TV(\widehat p,p)\le \alpha .
  \label{eq:acc}
 \end{equation}
-Without stability, the minimax sample complexity is $\Theta(k/\alpha^2)$ \citep{devroye2001}. \citet{bun2023} obtained the first replicable estimator by converting a private histogram estimator \citep{diakonikolas2015,acharya2021}. Their bound is
+Without stability, the minimax sample complexity is $\Theta(k/\alpha^2)$ \citep{devroye2001}.
+\citet{bun2023} obtained the first replicable estimator by converting a private histogram estimator \citep{diakonikolas2015,acharya2021}.
+Their bound is
 \begin{equation}
  O\!\left(\frac{k^2\log(1/\rho)}{\alpha^2\rho^2}\right),
  \label{eq:upper}
 \end{equation}
-after a constant rescaling of $\alpha$. They explicitly left open whether linear dependence on $k$ is possible. However, their sign-one-way-marginals lower bound, together with the reduction recorded below, already implies $\widetilde\Omega(k^2)$ samples for fixed sufficiently small accuracy and replicability. Thus it rules out linear alphabet dependence up to polylogarithmic factors, although this consequence was not stated in their work.
+after a constant rescaling of $\alpha$.
+They ask whether linear dependence on $k$ is possible. Their agnostic-learning theorem already rules this out at small fixed parameters. The stronger theorem of \citet[Theorem B.9]{hopkins2025episodic} gives the joint lower bound up to logarithmic factors by the reduction below. We ask whether the logarithms are necessary and how much of the cost persists near the uniform law.
 
-Our main result determines the sharp polynomial dependence on all three parameters and removes the polylogarithmic loss.
+For $b\in(0,1)$, define the local class
+\begin{equation}
+ \mathcal U_k(b)=\left\{p\in\Delta_k:
+  \max_{x\in[k]}|kp(x)-1|\le b\right\}.
+ \label{eq:localclass}
+\end{equation}
+These are fully supported distributions in a coordinatewise neighborhood of the uniform law.
+
+The following lower bound holds throughout this neighborhood.
 
 \begin{theorem}[Main result]\label{thm:main}
-There are universal constants $c,\alpha_0,\rho_0>0$ and $k_0\in\mathbb N$ such that the following holds. For $k\ge k_0$, $0<\alpha\le\alpha_0$, and $0<\rho\le\rho_0$, every estimator satisfying \eqref{eq:rep} and \eqref{eq:acc} uses
+There are universal constants $c,C,\alpha_0,\rho_0>0$ and $k_0\in\mathbb N$ such that the following holds.
+For $k\ge k_0$, $0<\alpha\le\alpha_0$, and $0<\rho\le\rho_0$, every estimator satisfying \eqref{eq:rep} and \eqref{eq:acc} for every $p\in\mathcal U_k(C\alpha)$ uses
 \begin{equation}
  m\ge c\frac{k^2}{\alpha^2\rho^2}
  \label{eq:lower}
@@ -81,65 +115,111 @@ There are universal constants $c,\alpha_0,\rho_0>0$ and $k_0\in\mathbb N$ such t
 i.i.d. samples in the worst case.
 \end{theorem}
 
-Thus the known upper bound is optimal in all three polynomial dependences and is separated only by $\log(1/\rho)$. At constant $\alpha$ and $\rho$, replicability changes the alphabet dependence from linear to quadratic. The lower bound is information theoretic. It allows unbounded computation, a continuous output space, and arbitrary internal randomness.
+Theorem~\ref{thm:tails} closes the remaining logarithmic gap with a matching upper bound and separates the cost of high confidence from the cost of replicability.
+At constant $\alpha$ and $\rho$, replicability changes the alphabet dependence from linear to quadratic.
+Theorem~\ref{thm:main} is stronger than a distribution-free lower bound because it assumes both accuracy and replicability only on the local class \eqref{eq:localclass}.
+The lower bound is information theoretic.
+It allows unbounded computation, a continuous output space, and arbitrary internal randomness.
+It is not caused by rare symbols or proximity to the simplex boundary.
 
-\paragraph{What existing lower bounds leave open.}
-High-dimensional replicable mean estimation is governed by low-surface-area partitions \citep{hopkins2024}. That work also treats coordinate sampling, but its lower bounds require high-probability Euclidean or simultaneous coordinatewise accuracy. Our categorical experiment is a uniform-coordinate experiment whose expected total-variation loss controls only average $\ell_1$ error across coordinates. Converting this guarantee to their $\ell_2$ or $\ell_\infty$ criteria loses the factor needed to distinguish $k$ from $k^2$. There is a second obstacle. Equation~\eqref{eq:acc} controls expected loss, not a high-probability correctness event. Consequently, a fixed public seed can induce cells with long, inaccurate tendrils, so no uniform diameter bound is available.
+\paragraph{Why existing lower bounds do not settle this problem.}
+High-dimensional replicable mean estimation is governed by low-surface-area partitions \citep{hopkins2024}.
+That work also treats coordinate sampling, but its lower bounds require high-probability Euclidean or simultaneous coordinatewise accuracy.
+Our categorical experiment is a nearly uniform coordinate experiment whose expected total-variation loss controls only average $\ell_1$ error across coordinates.
+Converting this guarantee to their $\ell_2$ or $\ell_\infty$ criteria loses the factor needed to distinguish $k$ from $k^2$.
+There is a second obstacle.
+Equation~\eqref{eq:acc} controls expected loss, not a high-probability correctness event.
+Consequently, a fixed public seed can induce cells with long, inaccurate tendrils, so no uniform diameter bound is available.
 
 \paragraph{Our approach.}
-We prove a reusable partition principle based on \emph{average distortion}. For a fixed public seed, let $F_y$ contain parameters on which $y$ is output with probability above $3/4$. Replicability makes these canonical cells cover almost all parameter space. Rather than truncate every cell to an accuracy ball, we retain the cells whose average loss is $O(\alpha)$. Expected accuracy ensures that they still cover constant measure. If every low-loss basin has exponentially small measure, Gaussian-profile isoperimetry gives total perimeter $\Omega(\sqrt d)$ in dimension $d$.
+We prove a reusable partition principle based on \emph{average distortion}.
+For a fixed public seed, let $F_y$ contain parameters on which $y$ is output with probability above $3/4$.
+Replicability makes these canonical cells cover almost all parameter space.
+Rather than truncate every cell to an accuracy ball, we retain the cells whose average loss is $O(\alpha)$.
+Expected accuracy ensures that they still cover constant measure.
+If every low-loss basin has exponentially small measure, Gaussian-profile isoperimetry gives total perimeter $\Omega(\sqrt d)$ in dimension $d$.
 
-The hard family is parameterized by the flat torus $\T^d$ and has $4d$ symbols. The torus avoids the external boundary term that defeats a cube argument. Its coordinates modulate sine and cosine pairs in a categorical distribution. An arbitrary accurate output determines an angular center, and concentration shows that its low-loss basin has measure $\exp(-\Omega(d))$. Meanwhile, $m$ samples cannot distinguish parameters within distance $R=\Theta(\sqrt d/(\alpha\sqrt m))$. The $R$-thickenings of distinct canonical cells remain disjoint. Every thickened boundary is noncanonical and therefore incurs constant disagreement. Coarea gives $R\sqrt d=O(\rho)$, which rearranges to \eqref{eq:lower}.
+The hard family is parameterized by the flat torus $\T^d$ and uses all $k$ symbols.
+The torus avoids the external boundary term that defeats a cube argument.
+Its coordinates modulate sine and cosine pairs in a categorical distribution.
+An arbitrary output determines a product basin, and concentration shows that its low-loss region has measure $\exp(-\Omega(d))$.
+Meanwhile, $m$ samples cannot distinguish parameters within distance
+$R=\Theta(\sqrt d/(\alpha\sqrt m))$.
+The $R$-thickenings of distinct canonical cells remain disjoint.
+Every thickened boundary is noncanonical and therefore incurs constant disagreement.
+Coarea gives $R\sqrt d=O(\rho)$, which rearranges to \eqref{eq:lower}.
 
 \paragraph{Relation to distribution testing.}
-Recent work obtains sharper and sometimes nearly linear $1/\rho$ costs for uniformity and closeness testing \citep{liu2024,diakonikolas2025,aamand2025}. Those tasks return one bit and need not reconstruct the distribution. Theorem~\ref{thm:main} shows a contrasting phenomenon for estimation: even a constant-error histogram has a quadratic joint cost in alphabet size and $1/\rho$.
+Recent work obtains sharper and sometimes nearly linear $1/\rho$ costs for uniformity and closeness testing \citep{liu2024,diakonikolas2025,aamand2026}.
+Those tasks return one bit and need not reconstruct the distribution.
+Theorem~\ref{thm:main} shows a contrasting phenomenon for estimation: even a constant-error histogram has a quadratic joint cost in alphabet size and $1/\rho$.
 
 \section{Related work}
 
-\citet{impagliazzo2022} introduced the shared-randomness definition in \eqref{eq:rep}, under the original name reproducibility, and proved the sharp $\Theta(1/(\alpha^2\rho^2))$ scalar statistical-query rate at constant confidence. \citet{bun2023} connected replicability with differential privacy and perfect generalization. Their generic conversion produced the histogram upper bound \eqref{eq:upper}. They then asked whether its quadratic alphabet dependence could be improved to linear. Their Theorem~5.12 also proves a $\widetilde\Omega(d)$ lower bound for sign-one-way marginals. As the reduction below shows, this already has a $\widetilde\Omega(k^2)$ fixed-parameter consequence for distribution estimation, although that consequence is not stated there. List and certificate replicability quantify different relaxations of exact shared-seed agreement \citep{dixon2023}. Our lower bound concerns the original pointwise definition and therefore does not assert a lower bound for those relaxations.
+\citet{impagliazzo2022} introduced the shared-randomness definition in \eqref{eq:rep}, under the original name reproducibility, and proved the sharp $\Theta(1/(\alpha^2\rho^2))$ scalar statistical-query rate at constant confidence.
+\citet{bun2023} connected replicability with differential privacy and perfect generalization.
+Their generic conversion produced the histogram upper bound \eqref{eq:upper} and motivates the sharp-rate question studied here.
+List and certificate replicability quantify different relaxations of exact shared-seed agreement \citep{dixon2023}.
+Our lower bound concerns the original pointwise definition and therefore does not assert a lower bound for those relaxations.
 
-\paragraph{The fixed-parameter consequence of sign-one-way marginals.}
-We record the reduction to distinguish the previously implicit near-quadratic consequence from our parameter-sharp result. For $\mu\in[-1,1]^d$, define a distribution on $[d]\times\{-1,1\}$ by
-\[
- P_\mu(i,s)=\frac{1+s\mu_i}{2d}.
-\]
-Given any distribution $q$ on this alphabet, set $v_i=\operatorname{sign}(q(i,+1)-q(i,-1))$, with an arbitrary fixed convention at zero. Then
-\begin{equation}
- \frac1d\sum_{i=1}^d\bigl(|\mu_i|-v_i\mu_i\bigr)
- \le 4\,\TV(q,P_\mu).
- \label{eq:sign-reduction}
-\end{equation}
-Indeed, on every coordinate whose sign is decoded incorrectly, the difference between $q(i,+1)-q(i,-1)$ and $\mu_i/d$ is at least $|\mu_i|/d$. Summing and using the $\ell_1$ definition of total variation gives \eqref{eq:sign-reduction}.
+The closest geometric work is \citet{hopkins2024}.
+It relates replicable high-dimensional mean estimation to isoperimetric tilings, proves optimal Euclidean mean-estimation rates, and treats the $N$-coin problem under vector and coordinate sampling.
+Its estimator-to-partition reduction uses cells with a Euclidean radius guarantee, obtained from high-probability correctness.
+Our Proposition~\ref{prop:generic} has a different input and conclusion.
+It starts from expected loss, allows individual canonical cells to be inaccurate on subsets of their volume, and combines an average-distortion budget with small-basin isoperimetry.
+The categorical experiment \eqref{eq:family} can be viewed as uniform coordinate sampling augmented by at most three parameter-independent symbols.
+The key difference from their $N$-coin lower bounds is the guarantee: expected total variation permits a canonical output to be inaccurate on a subset of coordinates and parameters, while their high-probability $\ell_2$ and $\ell_\infty$ guarantees produce bounded-radius cells.
+The secluded-partition framework of \citet{vanderwoude2024} characterizes several forms of list replicability through related geometric objects.
+It does not provide an exact-replicability lower bound for expected $\ell_1$ estimation.
 
-It remains to relate the sampling models. From $n$ independent samples of the product Rademacher distribution with mean vector $\mu$, draw public independent uniform indices $I_1,\ldots,I_M\in[d]$. For the $t$th occurrence of index $i$, pair $i$ with the $t$th unused observed bit in coordinate $i$. Conditional on no index occurring more than $n$ times, this produces $M$ samples with the law of $P_\mu^M$ conditioned on the same no-overflow event. Taking $n=O(M/d+\log d)$ makes overflow negligible by a balls-into-bins bound. On overflow the algorithm returns a fixed output. Sharing the index sequence between the two runs cannot increase disagreement. Indeed, for a fixed estimator seed, let $\nu_I$ be the conditional output law given the index sequence $I$. The shared-index disagreement is
-\[
- \E_I\!\left[1-\sum_y\nu_I(y)^2\right]
- \le 1-\sum_y\left(\E_I\nu_I(y)\right)^2,
-\]
-by convexity, and the right-hand side is the disagreement for two fully independent categorical samples. Conditioning away the negligible overflow event changes these probabilities by only a negligible amount. Deterministic sign decoding cannot increase disagreement. Finally, \eqref{eq:sign-reduction} and Markov's inequality convert sufficiently small constant expected TV error into the constant-probability accuracy required by Theorem~5.12 of \citet{bun2023}. Its $n=\widetilde\Omega(d)$ lower bound therefore yields $M=\widetilde\Omega(d^2)=\widetilde\Omega(k^2)$ at fixed constants. This argument does not give the log-free dependence or the $\alpha^{-2}\rho^{-2}$ dependence of Theorem~\ref{thm:main}.
+Replicable distribution testing was developed for uniformity, identity, closeness, and independence \citep{liu2024,diakonikolas2025}.
+The later structural theory of \citet{aamand2026} shows that binary testers can be reduced to canonical random-threshold form and develops chaining lower bounds.
+These testing results can beat quadratic $1/\rho$ overhead in some regimes.
+They do not estimate an arbitrary histogram or bound its expected total-variation loss.
+Recent composition theorems reduce the overhead for running many replicable procedures and sharpen simultaneous statistical-query estimation \citep{banihashem2026}.
+Applying the high-dimensional mean bounds of \citet{hopkins2024} to expected TV incurs an extra factor of $k$, while the current composition bounds control simultaneous coordinate error rather than histogram $\ell_1$ error.
+Thus neither result closes the gap between \eqref{eq:upper} and our lower bound.
 
-The closest geometric work is \citet{hopkins2024}. It relates replicable high-dimensional mean estimation to isoperimetric tilings, proves optimal Euclidean mean-estimation rates, and treats the $N$-coin problem under vector and coordinate sampling. Its estimator-to-partition reduction uses cells with a Euclidean radius guarantee, obtained from high-probability correctness. Our Proposition~\ref{prop:generic} has a different input and conclusion. It starts from expected loss, allows individual canonical cells to be inaccurate on subsets of their volume, and combines an average-distortion budget with small-basin isoperimetry. The categorical experiment \eqref{eq:family} can be viewed as uniform coordinate sampling. The key difference from their $N$-coin lower bounds is the guarantee: expected total variation permits a canonical output to be inaccurate on a subset of coordinates and parameters, while their high-probability $\ell_2$ and $\ell_\infty$ guarantees produce bounded-radius cells.
-
-Replicable distribution testing was developed for uniformity, identity, closeness, and independence \citep{liu2024,diakonikolas2025}. The later structural theory of \citet{aamand2025} shows that binary testers can be reduced to canonical random-threshold form and develops chaining lower bounds. These testing results can beat quadratic $1/\rho$ overhead in some regimes. They do not estimate an arbitrary histogram or bound its expected total-variation loss. Before the present result, only the fixed-parameter near-quadratic consequence of \citet{bun2023} above was known, and it has a polylogarithmic loss.
+\paragraph{What follows from agnostic learning.}
+Take $d=\lfloor k/2\rfloor$ and all binary classifiers on $d$ points. Their VC dimension is $d$. Estimate the joint law of the point and label on $2d$ atoms, then minimize classification error under the estimate with deterministic tie breaking. Assign any padding mass to a fixed atom. Agreement is preserved, and excess risk is at most twice the TV error. By Markov's inequality an expected TV error of $\alpha$ thus gives excess risk at most $2000\alpha$ with failure probability at most $0.001$. At fixed small parameters this yields the $\widetilde\Omega(k^2)$ lower bound from \citet[Theorem 5.6]{bun2023}. For sufficiently small $\alpha$ and $\rho$, taking $\varepsilon=2000\alpha$ in \citet[Theorem B.9]{hopkins2025episodic} yields $\widetilde\Omega(k^2/(\alpha^2\rho^2))$. This argument requires an estimator for arbitrary joint laws and leaves logarithmic slack. Theorem~\ref{thm:main} removes that slack even for the local class.
 
 \section{Preliminaries}
 
-Write $\Delta_k$ for the simplex on $[k]$ and $\TV(p,q)=\frac12\sum_x|p(x)-q(x)|$. An estimator is a randomized map $A:[k]^m\times\mathcal R\to\Delta_k$. We impose no restriction on $\mathcal R$ or on the range of $A$. Once $r$ is fixed, however, its range has size at most $k^m$.
+Write $\Delta_k$ for the simplex on $[k]$ and
+$\TV(p,q)=\frac12\sum_x|p(x)-q(x)|$.
+An estimator is a randomized map $A:[k]^m\times\mathcal R\to\Delta_k$.
+We impose no restriction on $\mathcal R$ or on the range of $A$.
+Once $r$ is fixed, however, its range has size at most $k^m$.
 
-For a compact Riemannian manifold $M$ with probability measure $\mu$, let \[ E_t=\{x\in M:\dist(x,E)<t\} \] and define the outer Minkowski perimeter \[ \Per_\mu(E)=\liminf_{t\downarrow0}\frac{\mu(E_t)-\mu(E)}{t}. \] We use the standard coarea identity for distance functions. In particular, for measurable $E$ and $R>0$,
+For a compact Riemannian manifold $M$ with probability measure $\mu$, let
+\[
+ E_t=\{x\in M:\dist(x,E)<t\}
+\]
+and define the outer Minkowski perimeter
+\[
+ \Per_\mu(E)=\liminf_{t\downarrow0}\frac{\mu(E_t)-\mu(E)}{t}.
+\]
+We use the following elementary parallel-volume inequality.
+If $\mu(\overline E\setminus E)=0$, then
 \begin{equation}
  \int_0^R \Per_\mu(E_t)\,dt
- \le \mu(E_R\setminus E),
+ \le \mu(\overline E_R\setminus E).
  \label{eq:coarea}
 \end{equation}
-with equality for regular sets and almost every level. The inequality is all that we need.
+Indeed, apply Fatou's lemma to the difference quotients of
+$V(t)=\mu(E_t)$ and telescope their integrals.
+A proof including endpoint limits is in Appendix~\ref{app:parallel}.
 
 \section{An average-distortion partition principle}
 
-We first isolate the proof mechanism. Let $\{P_\theta:\theta\in M\}$ be a family of data distributions and let $\ell(y,\theta)\ge0$ be the loss of output $y$. Assume that $\theta\mapsto P_\theta^m$ is continuous in total variation. The following proposition turns three geometric and statistical properties into a replicability lower bound.
+We first isolate the proof mechanism.
+Let $\{P_\theta:\theta\in M\}$ be a family of distributions on a common finite alphabet and let $\ell(y,\theta)\ge0$ be the loss of output $y$.
+Assume that $\theta\mapsto P_\theta^m$ is continuous in total variation.
+The following proposition turns three geometric and statistical properties into a replicability lower bound.
 
 \begin{proposition}[Distortion to boundary]\label{prop:generic}
-Fix $0<\eta<1/4$, $K\ge 32$, and $R,\lambda>0$. Suppose:
+Fix $0<\eta<1/12$, $K\ge 4$, and $R,\lambda>0$.
+Suppose:
 \begin{enumerate}
  \item $\TV(P_\theta^m,P_\phi^m)\le\eta$ whenever $\dist(\theta,\phi)\le R$.
  \item For every output $y$,
@@ -157,53 +237,87 @@ If $A$ has expected loss at most $\alpha$ for every $\theta$ and is $\rho$-repli
 for a universal $C$, provided $\rho$ is below a universal constant.
 \end{proposition}
 
-The proof is included because the expected-loss step is central. Let \[ L_r=\int_M\E_{S\sim P_\theta^m} \ell(A(S;r),\theta)\,d\mu(\theta) \] and let $D_r$ be the analogous integrated probability that two runs disagree. Averaging and Markov's inequality give one seed $r$ with
+The proof is included because the expected-loss step is central.
+Let
+\[
+ L_r=\int_M\E_{S\sim P_\theta^m}
+  \ell(A(S;r),\theta)\,d\mu(\theta)
+\]
+and let $D_r$ be the analogous integrated probability that two runs disagree.
+Averaging $L_r/\alpha+D_r/\rho$ gives one seed $r$ with
 \begin{equation}
- L_r\le3\alpha,
- \qquad D_r\le3\rho.
+ L_r\le2\alpha,
+ \qquad D_r\le2\rho.
  \label{eq:goodseed}
 \end{equation}
-For this seed, write $h_y(\theta)=\Pr_S\{A(S;r)=y\}$ and \[ F_y=\{\theta:h_y(\theta)>3/4\}. \] If $\theta$ lies outside every $F_y$, then $\sum_yh_y(\theta)^2\le5/8$. It follows from \eqref{eq:goodseed} that
+For this seed, write $h_y(\theta)=\Pr_S\{A(S;r)=y\}$.
+The fixed-seed range is finite, so we may choose a common
+$\tau\in(2/3,3/4)$ such that every level set $\{h_y=\tau\}$ has measure zero.
+Let
+\[
+ F_y=\{\theta:h_y(\theta)>\tau\}.
+\]
+If $\theta$ lies outside every $F_y$, then
+$\sum_yh_y(\theta)^2\le5/8$.
+It follows from \eqref{eq:goodseed} that
 \begin{equation}
- \mu\left(\bigcup_yF_y\right)\ge1-8\rho.
+ \mu\left(\bigcup_yF_y\right)\ge1-6\rho.
  \label{eq:cover}
 \end{equation}
 
-Let $G_{y,t}=(F_y)_t$ for $0\le t\le R$. Data processing and assumption 1 give
+Let $G_{y,t}=(F_y)_t$ for $0\le t\le R$.
+Data processing and assumption 1 give
 \begin{equation}
- h_y(\theta)\ge \beta:=3/4-\eta>1/2
+ h_y(\theta)\ge \beta:=\tau-\eta>1/2
  \quad\text{on }G_{y,t}.
  \label{eq:thickprob}
 \end{equation}
-Hence the closures of distinct $G_{y,t}$ are disjoint. Since the cells are disjoint, \eqref{eq:goodseed} and \eqref{eq:thickprob} imply
+Hence the closures of distinct $G_{y,t}$ are disjoint.
+Since the cells are disjoint, \eqref{eq:goodseed} and \eqref{eq:thickprob} imply
 \begin{equation}
  \sum_y\int_{G_{y,t}}\ell(y,\theta)d\mu(\theta)
- \le \frac{3\alpha}{\beta}.
+ \le \frac{2\alpha}{\beta}.
  \label{eq:distbudget}
 \end{equation}
-Call a cell good if its average loss is at most $K\alpha$. Equations \eqref{eq:cover} and \eqref{eq:distbudget} show that good cells cover at least $1-8\rho-3/(\beta K)$ measure. For every good cell, Markov's inequality and \eqref{eq:basin} give $\mu(G_{y,t})\le2s$. Assumptions 2 and 3 now yield
+Call a cell good if its average loss is at most $K\alpha$.
+Equations \eqref{eq:cover} and \eqref{eq:distbudget} show that good cells cover at least
+$1-6\rho-2/(\beta K)$ measure.
+For every good cell, Markov's inequality and \eqref{eq:basin} give
+$\mu(G_{y,t})\le2s$.
+Assumptions 2 and 3 now yield
 \begin{equation}
  \sum_y\Per_\mu(G_{y,t})\ge c\lambda
  \label{eq:perlower}
 \end{equation}
 for almost every $t\in[0,R]$.
 
-A boundary point of $G_{y,t}$ belongs to no $F_z$. Indeed, membership in $F_z$ would contradict the disjointness following \eqref{eq:thickprob}. Its fixed-seed disagreement probability is therefore at least $3/8$. The union of all distance levels has measure at most $8\rho$ by \eqref{eq:goodseed}. Integrating \eqref{eq:perlower} and applying coarea gives $cR\lambda\le8\rho$. This proves Proposition~\ref{prop:generic}. The appendix records the measurability details and a finite-range reduction.
+Every closed shell $\overline{G}_{y,R}\setminus F_y$ belongs to no canonical cell.
+Indeed, membership in $F_z$ would give probabilities summing above one because $\beta+\tau>1$.
+The shells are disjoint and their union has measure at most $6\rho$.
+Integrating \eqref{eq:perlower} and applying \eqref{eq:coarea} gives $cR\lambda\le6\rho$.
+This proves Proposition~\ref{prop:generic}.
+The appendix records the measurability details and a finite-range reduction.
 
 \paragraph{Comparison with bounded-radius partitions.}
-The argument never claims that every $F_y$ has small diameter. It uses the integrated distortion budget \eqref{eq:distbudget} to keep enough small-measure cells. This is what permits the expected guarantee \eqref{eq:acc} without inserting an accuracy failure probability into the final rate.
+The argument never claims that every $F_y$ has small diameter.
+It uses the integrated distortion budget \eqref{eq:distbudget} to keep enough small-measure cells.
+This is what permits the expected guarantee \eqref{eq:acc} without inserting an accuracy failure probability into the final rate.
 
 \section{A toroidal categorical family}
 
-Let $d=\lfloor k/4\rfloor$ and identify $\T^d=(\R/2\pi\mathbb Z)^d$ with normalized Haar measure $\mu$. Choose an amplitude $a=C_0\alpha$, where $C_0$ is a sufficiently large universal constant and $a\le1/2$. For $\theta\in\T^d$, define a distribution on $[d]\times[4]$ by
+Let $d=\lfloor k/4\rfloor$ and identify
+$\T^d=(\R/2\pi\mathbb Z)^d$ with normalized Haar measure $\mu$.
+Choose an amplitude $a=C_0\alpha$, where $C_0$ is a sufficiently large universal constant and $a\le1/2$.
+For $\theta\in\T^d$, define a distribution on $[d]\times[4]$ by
 \begin{align}
- p_\theta(i,1)&=\frac{1+a\cos\theta_i}{4d}, &
- p_\theta(i,2)&=\frac{1-a\cos\theta_i}{4d},\nonumber\\
- p_\theta(i,3)&=\frac{1+a\sin\theta_i}{4d}, &
- p_\theta(i,4)&=\frac{1-a\sin\theta_i}{4d}.
+ p_\theta(i,1)&=\frac{1+a\cos\theta_i}{k}, &
+ p_\theta(i,2)&=\frac{1-a\cos\theta_i}{k},\nonumber\\
+ p_\theta(i,3)&=\frac{1+a\sin\theta_i}{k}, &
+ p_\theta(i,4)&=\frac{1-a\sin\theta_i}{k}.
  \label{eq:family}
 \end{align}
-Remaining symbols, if any, receive mass zero. Every coordinate block has mass $1/d$.
+Each of the $k-4d$ remaining symbols receives mass $1/k$.
+Thus $p_\theta\in\mathcal U_k(a)$, and every likelihood ratio to the uniform distribution belongs to $[1-a,1+a]$.
 
 \subsection{Nearby parameters are indistinguishable}
 
@@ -221,10 +335,13 @@ Consequently, for every event $B$ of $m$ samples,
  |p_\theta^m(B)-p_\phi^m(B)|<\frac1{15}
  \label{eq:eventlip}
 \end{equation}
-whenever $\dist(\theta,\phi)\le c\sqrt d/(a\sqrt m)$.
+whenever $\dist(\theta,\phi)\le
+c\sqrt d/(a\sqrt m)$.
 \end{lemma}
 
-The atom probabilities are at least $1/(8d)$. Bounding KL by chi-square, pairing the two cosine atoms and the two sine atoms, and using chord length at most arc length proves \eqref{eq:kl}. Tensorization and Pinsker's inequality prove \eqref{eq:eventlip}.
+The atom probabilities are at least $1/(2k)$.
+Bounding KL by chi-square, pairing the two cosine atoms and the two sine atoms, and using chord length at most arc length proves \eqref{eq:kl}.
+Tensorization and Pinsker's inequality prove \eqref{eq:eventlip}.
 
 \subsection{Accurate basins are exponentially small}
 
@@ -240,17 +357,27 @@ There are universal constants $c_0,C_0>0$ such that, with $a=C_0\alpha\le1/2$,
 for every $q\in\Delta_k$ and the fixed universal $K$ in Proposition~\ref{prop:generic}.
 \end{lemma}
 
-To see the mechanism, define \[ u_i=\frac{2d}{a}\big(q(i,1)-q(i,2), q(i,3)-q(i,4)\big). \] Choose $\varphi_i$ as the direction of $u_i$, arbitrarily when $u_i=0$, and set $Z_i(\theta)=\min\{1,\dist_{\T}(\theta_i,\varphi_i)\}$. Radial projection onto the unit circle gives
+To see the mechanism, write $v(\theta_i)=(\cos\theta_i,\sin\theta_i)$ and define
+\[
+ u_i=\frac{k}{2a}\big(q(i,1)-q(i,2),
+                       q(i,3)-q(i,4)\big).
+\]
+Set
+$W_i(\theta)=\min\{1,\norm{u_i-v(\theta_i)}_2\}$.
+The signed probability pairs give
 \begin{equation}
  \TV(q,p_\theta)
- \ge \frac{a}{4\pi d}\sum_{i=1}^d Z_i(\theta).
+ \ge \frac{a}{k}\sum_{i=1}^d W_i(\theta).
  \label{eq:decode}
 \end{equation}
-Under Haar measure the $Z_i$ are independent and $\E Z_i=1-1/(2\pi)$. For sufficiently large $C_0$, the event in \eqref{eq:smallbasin} forces their empirical mean below half its expectation. Hoeffding's inequality completes the proof.
+Under Haar measure the $W_i$ are independent and $\E W_i\ge1/2$ for every $u_i$.
+For $K=4$ and $C_0=160$, the event in \eqref{eq:smallbasin} forces their empirical mean below $1/4$.
+Hoeffding's inequality completes the proof.
 
 \subsection{Torus isoperimetry}
 
-Let $\Phi$ and $\phi$ denote the standard Gaussian cdf and density, and set $I_\gamma(u)=\phi(\Phi^{-1}(u))$.
+Let $\Phi$ and $\phi$ denote the standard Gaussian cdf and density, and set
+$I_\gamma(u)=\phi(\Phi^{-1}(u))$.
 
 \begin{lemma}[Gaussian profile on the torus]\label{lem:torusiso}
 For every measurable $E\subseteq\T^d$,
@@ -266,11 +393,25 @@ In particular, if $\mu(E)\le2e^{-c_0d}$, then
 for all sufficiently large $d$.
 \end{lemma}
 
-There is a short transport proof. The coordinatewise map \[ T(x)_i=2\pi\Phi(x_i)\pmod {2\pi} \] pushes standard Gaussian measure on $\R^d$ to $\mu$ and is $\sqrt{2\pi}$-Lipschitz. If $A=T^{-1}(E)$, then $A_t\subseteq T^{-1}(E_{\sqrt{2\pi}t})$. Gaussian isoperimetry \citep{borell1975,sudakov1978} and differentiation at zero give \eqref{eq:torusiso}. The standard Gaussian-tail estimate $I_\gamma(u)\ge c u\sqrt{\log(1/u)}$ gives \eqref{eq:smalliso}.
+There is a short transport proof.
+The coordinatewise map
+\[
+ T(x)_i=2\pi\Phi(x_i)\pmod {2\pi}
+\]
+pushes standard Gaussian measure on $\R^d$ to $\mu$ and is $\sqrt{2\pi}$-Lipschitz.
+If $A=T^{-1}(E)$, then $A_t\subseteq T^{-1}(E_{\sqrt{2\pi}t})$.
+Gaussian isoperimetry \citep{borell1975,sudakov1978} and differentiation at zero give \eqref{eq:torusiso}.
+The standard Gaussian-tail estimate
+$I_\gamma(u)\ge c u\sqrt{\log(1/u)}$ gives \eqref{eq:smalliso}.
 
 \section{Proof of the main theorem}
 
-Apply Proposition~\ref{prop:generic} with $K=32$ and $\eta=1/15$ on $M=\T^d$, with $P_\theta=p_\theta$ and loss $\ell(q,\theta)=\TV(q,p_\theta)$. Lemma~\ref{lem:basin} supplies assumption 2 with $s=e^{-c_0d}$. Lemma~\ref{lem:torusiso} supplies assumption 3 with $\lambda=c_1\sqrt d$. Lemma~\ref{lem:kl} supplies assumption 1 at radius
+Apply Proposition~\ref{prop:generic} with $K=4$ and $\eta=1/15$ on $M=\T^d$, with
+$P_\theta=p_\theta$ and loss
+$\ell(q,\theta)=\TV(q,p_\theta)$.
+Lemma~\ref{lem:basin} supplies assumption 2 with $s=e^{-c_0d}$.
+Lemma~\ref{lem:torusiso} supplies assumption 3 with $\lambda=c_1\sqrt d$.
+Lemma~\ref{lem:kl} supplies assumption 1 at radius
 \begin{equation}
  R=\min\left\{1,\frac{c_2\sqrt d}{a\sqrt m}\right\}.
  \label{eq:R}
@@ -281,190 +422,155 @@ Proposition~\ref{prop:generic} yields
  \sqrt d\le C\rho.
  \label{eq:finish}
 \end{equation}
-For $d$ above a universal constant and $\rho$ below a universal constant, the first branch in \eqref{eq:finish} is impossible. Therefore \[ m\ge c\frac{d^2}{a^2\rho^2} =c'\frac{d^2}{\alpha^2\rho^2}. \] Since $d=\lfloor k/4\rfloor$, this proves Theorem~\ref{thm:main}.
+For $d$ above a universal constant and $\rho$ below a universal constant, the first branch in \eqref{eq:finish} is impossible.
+Therefore
+\[
+ m\ge c\frac{d^2}{a^2\rho^2}
+   =c'\frac{d^2}{\alpha^2\rho^2}.
+\]
+Since $d=\lfloor k/4\rfloor$, this proves Theorem~\ref{thm:main}.
+Indeed, the family lies in $\mathcal U_k(C_0\alpha)$, so the proof establishes the stated local version with $C=C_0$.
 
 \begin{corollary}[Minimax complexity]\label{cor:minimax}
-Let $m^*_{\rm rep}(k,\alpha,\rho)$ be the minimum fixed sample size of a $\rho$-replicable estimator with worst-case expected TV loss at most $\alpha$. For the parameter range of Theorem~\ref{thm:main}, \[ c\frac{k^2}{\alpha^2\rho^2} \le m^*_{\rm rep}(k,\alpha,\rho) \le C\frac{k^2\log(1/\rho)}{\alpha^2\rho^2}. \]
+Let $m^*_{\rm rep}(k,\alpha,\rho)$ be the minimum fixed sample size of a $\rho$-replicable estimator with worst-case expected TV loss at most $\alpha$.
+For the parameter range of Theorem~\ref{thm:main},
+\[
+ c\frac{k^2}{\alpha^2\rho^2}
+ \le m^*_{\rm rep}(k,\alpha,\rho)
+ \le C\frac{k^2}{\alpha^2\rho^2}.
+\]
 \end{corollary}
 
-The upper bound is Theorem 6.14 of \citet{bun2023}, with constants rescaled to match expected TV loss. The remaining logarithm is the only unresolved factor.
+The upper bound follows from Theorem~\ref{thm:tails} below.
+
+The local expected-TV theorem also implies lower bounds for several common accuracy formulations.
+Write
+$H^2(p,q)=\frac12\sum_x(\sqrt{p(x)}-\sqrt{q(x)})^2$.
+
+\begin{corollary}[Other accuracy criteria]\label{cor:losses}
+For all sufficiently large $k$ and sufficiently small parameters, a $\rho$-replicable estimator on $\Delta_k$ requires:
+\begin{enumerate}
+ \item $\Omega(k^2/(\alpha^2\rho^2))$ samples if
+ $\Pr\{\TV(\widehat p,p)\le\alpha\}\ge1-\delta$ for every $p$, where $\delta\le\alpha$.
+ \item $\Omega(k^2/(\varepsilon\rho^2))$ samples if
+ $\E\KL(p\Vert\widehat p)\le\varepsilon$ for every $p$.
+ \item $\Omega(k^2/(\varepsilon\rho^2))$ samples if
+ $\E H^2(p,\widehat p)\le\varepsilon$ for every $p$.
+\end{enumerate}
+The same conclusions hold when the assumptions are imposed only on
+$\mathcal U_k(C'\alpha)$ in the first case or
+$\mathcal U_k(C'\sqrt\varepsilon)$ in the other cases, for a universal $C'>0$.
+\end{corollary}
+
+For the first claim, boundedness of TV gives
+$\E\TV(\widehat p,p)\le\alpha+\delta\le2\alpha$.
+The other claims follow from Pinsker's inequality, Jensen's inequality, and
+$\TV(p,q)\le\sqrt2H(p,q)$.
+Applying Theorem~\ref{thm:main} after rescaling its accuracy parameter proves all three statements.
+
+\section{Sharp confidence bounds by smoothing square roots}
+\label{sec:sharp}
+
+For $s>1$ let $D_s(p\Vert q)=(s-1)^{-1}\log\sum_i p_i^s q_i^{1-s}$, and write $D_1=\KL$. Define $w_H=1$, $w_1=\log k$ and $w_s=k^{1-1/s}$ for $s>1$.
+
+\begin{theorem}[Accuracy and confidence]\label{thm:tails}
+Let $k$ be sufficiently large and $\varepsilon,\rho,\delta$ sufficiently small and positive. For loss $H^2$, $D_1$ or $D_s$ at any fixed $s>1$, the minimax fixed sample size for a $\rho$-replicable estimate with loss at most $\varepsilon$ except with probability $\delta$ is
+\[
+ \Theta_s\left(\frac{k^2/\rho^2+w\log(1/\delta)}{\varepsilon}\right)
+\]
+with the corresponding $w$ above. For TV the same expression holds with $w=1$ and denominator $\alpha^2$ at accuracy $\alpha$. In expectation the confidence term drops out in every case. Constants for order $s$ may depend on $s$.
+\end{theorem}
+
+The table separates the replication cost from the confidence cost. Only the first remains for expected loss.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Loss & $w$ & Denominator\\
+\midrule
+TV & $1$ & $\alpha^2$\\
+Squared Hellinger & $1$ & $\varepsilon$\\
+KL & $\log k$ & $\varepsilon$\\
+R\'enyi of order $s>1$ & $k^{1-1/s}$ & $\varepsilon$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, when $s=2$, the confidence term overtakes the replication term once $\log(1/\delta)$ exceeds $k^{3/2}/\rho^2$. For squared Hellinger loss this crossover instead occurs at $k^2/\rho^2$.
+
+At small error $D_2$ is equivalent to chi-square divergence by $\exp(D_2)-1=\chi^2$. The confidence terms for KL and chi-square are familiar in ordinary estimation \citep{mourtada,louati}. Here they add to the price of replicability. We give the argument including rare symbols, since a small expected TV error alone cannot control these losses.
+
+\paragraph{The algorithm.}
+Write $v$ for the empirical histogram from $m$ observations and choose a width $a>0$. Independently in each coordinate the proposed output before normalization is
+\[
+ b_i=\sqrt{v_i}+a U_i,
+\]
+where $U_i$ has density $2\sin^2(\pi u)$ on $[1,2]$ and zero elsewhere. Return $q_i=b_i^2/\sum_j b_j^2$. Use correlated sampling \citep{bun2023} to realize the joint law of $b$ from the public seed.
+
+Specifically, the seed gives an infinite sequence of independent uniform proposals in $[0,1+2a]^k\times[0,(2/a)^k]$. Accept the first point under the joint density graph and use its first $k$ coordinates. The algorithm terminates almost surely. For two densities, the first proposal accepted by either lies under both with probability $(1-d)/(1+d)$, where $d$ is their TV distance, by comparing volumes. This is an information-theoretic construction. Its expected proposal count can be exponential.
+
+The square root of the one-dimensional unit-scale density has weak derivative of $L^2$ norm $\pi$. By integration and translation invariance its $L^2$ change under shift $t$ is at most $\pi |t|$. Hellinger affinity multiplies across independent coordinates, so for histograms $v,v'$,
+\[
+ d\le\sqrt2 H\le (\pi/a)\|\sqrt v-\sqrt{v'}\|_2 .
+\]
+For $p_i>0$, $\E(\sqrt{v_i}-\sqrt{p_i})^2\le\Var(v_i)/p_i\le1/m$, and zero coordinates contribute nothing. Thus disagreement is at most $4\pi\sqrt{k/m}/a$. Take $a^2=c_s\varepsilon/k$ for a sufficiently small constant and $m\ge C_s k^2/(\rho^2\varepsilon)$.
+
+\paragraph{Why smooth square roots?}
+For expected TV alone, the Gaussian mechanism and correlated sampling approach of \citet{karbasi2023rl} also gives a short route. Add isotropic Gaussian noise with coordinate standard deviation $\sigma=c\alpha/k$ to the empirical histogram, couple the noisy outputs by correlated sampling and project onto the simplex in Euclidean distance. Nonexpansiveness gives expected TV at most $\sqrt{k/m}/2+k\sigma/2$. Two empirical histograms have expected Euclidean distance at most $\sqrt{2/m}$, so Pinsker's inequality for the Gaussian translates bounds disagreement by $O(1/(\sigma\sqrt m))$. This suffices for small $c$ at the claimed sample size. Projection can assign zero mass to a true symbol. Our positive smoothing floor also controls KL and R\'enyi losses.
+
+\paragraph{Sampling deviations.}
+Write $W=\sum_i(\sqrt{v_i}-\sqrt{p_i})^2$. For every $u\ge0$,
+\[
+ \Pr\{mW>C(k+u)\}\le e^{-u}.
+\]
+Here is a direct proof. Record for each coordinate the sign of its deviation and the integer $b'_i=\lfloor m(\sqrt{v_i}-\sqrt{p_i})^2\rfloor$. For any specified pattern the probability is at most $\exp(-\sum_i b'_i)$. Indeed the multinomial moment generating function is bounded above by $\exp(m\sum_i p_i(e^{t_i}-1))$ for arbitrary real $t_i$.
+
+Optimize each tilt in the prescribed direction at the threshold $x$ with $m(\sqrt x-\sqrt{p_i})^2=b'_i$. Infeasible patterns have probability zero. The exponent per sample is $x\log(x/p_i)-x+p_i\ge(\sqrt x-\sqrt{p_i})^2$, with endpoints by limits. Summing the pattern bounds for $\sum_i b'_i\ge z$ gives at most $e^{-z/2}(2\sum_{j\ge0}e^{-j/2})^k$, proving the claim.
+
+\paragraph{Deterministic loss bounds.}
+For $ka^2$ sufficiently small the normalizer is between one and four. Hence $q_i\ge(v_i+a^2)/4$ and
+\[
+ H^2(p,q)\le C(W+ka^2)
+\]
+by the triangle inequality before and after normalizing $b$. For KL use $\phi_1(x)=x\log x-x+1$, and for $s>1$ take $\phi_s(x)=(x^s-1-s(x-1))/(s-1)$. In both cases $D_s\le\sum_i q_i\phi_s(p_i/q_i)$ by $\log x\le x-1$. For ratios up to 16 the function is bounded by $C_s(\sqrt x-1)^2$ by continuity, using Taylor expansion at one. Larger ratios require $v_i<p_i/4$, so their total true mass is at most $4W$ and their ratios at most $16W/a^2$. Thus
+\[
+ D_s\le C_s\bigl(ka^2+W+W\,h_s(16W/a^2)\bigr),
+\]
+where $h_1(x)=\log(1+x)$ and $h_s(x)=x^{s-1}$ otherwise.
+
+At the claimed sample size with a sufficiently large multiplier, $W\le c_s\varepsilon/w$ with probability at least $1-\delta$, since $w\le k$. Now $h_s(16k/w)=O_s(w)$, proving the upper bounds. For expectations integrate the sampling tail to obtain $\E W^r\le C_r(k/m)^r$ for fixed $r\ge1$. At $m\ge C_s k^2/(\rho^2\varepsilon)$ this gives $\E W^r\le C_r(a^2)^r$ after increasing $C_s$. Use $r=1,s$ for $s>1$ and $r=1,2$ for KL. TV follows from $\TV\le\sqrt2 H$ with rescaled $\varepsilon$.
+
+\paragraph{Lower bounds.}
+The expected lower bounds follow from Theorem~\ref{thm:main}, Pinsker and $D_s\ge D_1$ by Jensen. For constant failure probability, suppose first that TV error is at most $\alpha$ except with probability $\delta$. On the local family in Theorem~\ref{thm:main} with accuracy parameter $4\alpha$, replace any estimate farther than $(2C+1)\alpha$ from uniform by uniform. This postprocessing preserves agreement and does nothing on success. Expected error is at most $\alpha+(4C+1)\delta\alpha\le4\alpha$ for small constant $\delta$. This gives the same quadratic cost. The other losses imply TV accuracy $O(\sqrt\varepsilon)$ on success.
+
+The extra confidence cost for TV and squared Hellinger follows by testing Bernoulli parameters $1/2\pm 2\alpha$ using a TV estimate, since data processing for KL gives $O(m\alpha^2)\ge(1-2\delta)\log((1-\delta)/\delta)$. For $D_s$ consider data all equal to label one. Accuracy at the point mass implies $1-q_1\le\varepsilon$ with probability at least $1-\delta$. By averaging there is a fixed $j>1$ with $q_j\le 2\varepsilon/(k-1)$ with probability at least $(1-\delta)/2$.
+
+Now move mass $b=C_s\varepsilon/w_s$ to $j$. On the same output event the KL loss for $s=1$ is at least $b\log(b/q_j)-b>\varepsilon$ for large $k$ and sufficiently large $C_1$. For $s>1$,
+\[
+ e^{(s-1)D_s}\ge 1-sb+b^s/q_j^{s-1}>e^{(s-1)\varepsilon},
+\]
+since the last term on the left of the strict inequality is at least $C_s^s\varepsilon/4^{s-1}$. Thus $(1-b)^m(1-\delta)/2\le\delta$, giving the stated confidence term.
 
 \section{Discussion}
+Our guarantee counts observations. The correlated draw is a joint draw in $k$ dimensions. Implementing it by rejection from an enclosing box can require exponentially many proposals. Drawing the coordinates separately with shared seeds changes the coupling and a sum of coordinate disagreement probabilities need not give the square-root bound used here.
 
-The lower bound identifies two independent sources of the quadratic cost. A categorical observation selects one of $d$ angular coordinates uniformly, which makes $m$-sample laws smooth at radius $\sqrt d/(\alpha\sqrt m)$. At the same time, accurate canonical outputs partition a $d$-dimensional parameter space into exponentially small cells, forcing boundary density $\sqrt d$. Their product is $d/(\alpha\sqrt m)$.
+The lower bound identifies two independent sources of the quadratic cost.
+A categorical observation hits each angular coordinate with probability $4/k=\Theta(1/d)$, which makes $m$-sample laws smooth at radius $\sqrt d/(\alpha\sqrt m)$.
+At the same time, accurate canonical outputs partition a $d$-dimensional parameter space into exponentially small cells, forcing boundary density $\sqrt d$.
+Their product is $d/(\alpha\sqrt m)$.
 
-The toroidal construction is not cosmetic. If one works in a parameter cube and applies Euclidean isoperimetry to truncated cells, the external cube boundary has normalized area of order $d$ and can dominate the desired $\sqrt d/\alpha$ internal boundary. Periodic sine-cosine encoding removes this loss while keeping every atom positive and the KL calculation elementary.
+The toroidal construction is not cosmetic.
+If one works in a parameter cube and applies Euclidean isoperimetry to truncated cells, the external cube boundary has normalized area of order $d$ and can dominate the desired $\sqrt d/\alpha$ internal boundary.
+Periodic sine-cosine encoding removes this loss while keeping every atom within a multiplicative $1\pm O(\alpha)$ factor of uniform and the KL calculation elementary.
 
-Our result concerns the standard fixed-sample definition used for discrete distribution estimation. Adaptive expected-sample procedures can behave differently in replicability problems \citep{hopkins2024}. It is also open whether the logarithm in Corollary~\ref{cor:minimax} is necessary. The average-distortion principle may be useful for other estimation losses where expected accuracy does not produce bounded-radius cells.
+Our result concerns the standard fixed-sample definition used for discrete distribution estimation.
+Adaptive expected-sample procedures can behave differently in replicability problems \citep{hopkins2024}.
+The exact rate in Corollary~\ref{cor:minimax} concerns samples. Efficiently implementing the joint smoothing sampler is a separate question.
+The constants are deliberately unoptimized because the argument targets the joint dependence on $k$, $\alpha$, and $\rho$.
+For transparency, the basin proof permits $K=4$, $C_0=160$, and hence $\alpha_0\le1/320$ before optimizing any other step.
+The average-distortion principle may be useful for other estimation losses where expected accuracy does not produce bounded-radius cells.
 
 \bibliography{references}
 
 \appendix
-\section{Full proof of the partition principle}
-\label{app:generic}
-
-We prove Proposition~\ref{prop:generic} with all quantifiers explicit. The argument is stated for a compact Riemannian manifold with normalized volume measure. The same proof applies to any metric probability space that has the required isoperimetric and coarea properties.
-
-For a fixed public random string $r$, the map $S\mapsto A(S;r)$ has finite range because the sample space is finite. We denote this range by $\cY_r$. For $y\in\cY_r$, let \[ h_{r,y}(\theta)=\Pr_{S\sim P_\theta^m}\{A(S;r)=y\}. \] Assumption 1 and data processing imply
-\begin{equation}
- |h_{r,y}(\theta)-h_{r,y}(\phi)|
- \le \TV(P_\theta^m,P_\phi^m)
- \le\eta
- \label{eq:app-event}
-\end{equation}
-whenever $\dist(\theta,\phi)\le R$. For the categorical family used in the paper, $h_{r,y}$ is continuous. Continuity also follows locally from the vanishing right side of the KL bound as $\dist(\theta,\phi)\downarrow0$.
-
-Define
-\begin{align*}
- L_r&=\int_M\sum_{y\in\cY_r}h_{r,y}(\theta)
-               \ell(y,\theta)\,d\mu(\theta),\\
- D_r&=\int_M\left(1-\sum_{y\in\cY_r}h_{r,y}(\theta)^2\right)d\mu(\theta).
-\end{align*}
-The hypotheses of Proposition~\ref{prop:generic} hold pointwise in $\theta$. Fubini's theorem therefore gives \[ \E_rL_r\le\alpha, \qquad \E_rD_r\le\rho. \] By Markov's inequality, \[ \Pr_r\{L_r>3\alpha\}<\frac13, \qquad \Pr_r\{D_r>3\rho\}<\frac13. \] There is consequently a fixed seed $r$ for which both inequalities in \eqref{eq:goodseed} hold. We fix it below and suppress $r$ from the notation.
-
-\subsection{Canonical cells and coverage}
-
-For every $y\in\cY_r$, define the open canonical cell \[ F_y=\{\theta:h_y(\theta)>3/4\}. \] Distinct canonical cells are disjoint. If $\theta\notin\cup_yF_y$, every coordinate of the probability vector $(h_y(\theta))_y$ is at most $3/4$. Among probability vectors with this constraint, the squared $\ell_2$ norm is maximized by $(3/4,1/4,0,\ldots)$. Thus \[ 1-\sum_yh_y(\theta)^2\ge 1-\frac{10}{16}=\frac38. \] Since $D_r\le3\rho$,
-\begin{equation}
- \mu(N)\le8\rho,
- \qquad
- N:=M\setminus\bigcup_yF_y.
- \label{eq:noncan-volume}
-\end{equation}
-This proves \eqref{eq:cover}.
-
-For $t\in[0,R]$, put \[ G_{y,t}=\{\theta:\dist(\theta,F_y)<t\} \] for $t>0$, and take $G_{y,0}=F_y$. If $\theta\in\overline{G_{y,t}}$, choose a sequence $\phi_n\in F_y$ with $\dist(\theta,\phi_n)\le t+o(1)$. Equation~\eqref{eq:app-event} and continuity give
-\begin{equation}
- h_y(\theta)\ge 3/4-\eta=\beta>1/2.
- \label{eq:app-beta}
-\end{equation}
-It follows that the closures of $G_{y,t}$ and $G_{z,t}$ are disjoint when $y\ne z$.
-
-\subsection{The distortion budget}
-
-For any $t\in[0,R]$, disjointness and \eqref{eq:app-beta} give
-\begin{align}
- 3\alpha
- &\ge \int_M\sum_y h_y(\theta)\ell(y,\theta)d\mu(\theta)\nonumber\\
- &\ge \beta\sum_y\int_{G_{y,t}}\ell(y,\theta)d\mu(\theta).
- \label{eq:app-dist}
-\end{align}
-Let $\cG_t$ be the indices satisfying \[ \frac{1}{\mu(G_{y,t})} \int_{G_{y,t}}\ell(y,\theta)d\mu(\theta) \le K\alpha. \] Empty cells are omitted. Equation~\eqref{eq:app-dist} implies
-\begin{equation}
- \sum_{y\notin\cG_t}\mu(G_{y,t})
- \le\frac{3}{\beta K}.
- \label{eq:app-badmass}
-\end{equation}
-The thickened cells contain the original canonical cells, so \eqref{eq:noncan-volume} and \eqref{eq:app-badmass} yield
-\begin{equation}
- \sum_{y\in\cG_t}\mu(G_{y,t})
- \ge 1-8\rho-\frac{3}{\beta K}.
- \label{eq:app-goodmass}
-\end{equation}
-For $K\ge32$, $\eta<1/4$, and sufficiently small universal $\rho$, the right side is at least a positive universal constant $c_*$.
-
-Fix $y\in\cG_t$. Markov's inequality within the cell gives \[ \mu\{\theta\in G_{y,t}:\ell(y,\theta)\le2K\alpha\} \ge\frac12\mu(G_{y,t}). \] Assumption 2 of Proposition~\ref{prop:generic} therefore implies
-\begin{equation}
- \mu(G_{y,t})\le2s.
- \label{eq:app-cellsmall}
-\end{equation}
-Assumption 3, \eqref{eq:app-goodmass}, and \eqref{eq:app-cellsmall} now show that for almost every $t$,
-\begin{equation}
- \sum_y\Per_\mu(G_{y,t})
- \ge \lambda\sum_{y\in\cG_t}\mu(G_{y,t})
- \ge c_*\lambda.
- \label{eq:app-per}
-\end{equation}
-
-\subsection{Boundary points are noncanonical}
-
-Fix $t\in(0,R]$ and $\theta\in\partial G_{y,t}$. Then $\theta\notin F_y$, since every point of the open set $F_y$ is interior to $G_{y,t}$. If $\theta\in F_z$ for some $z\ne y$, then $h_z(\theta)>3/4$ while \eqref{eq:app-beta} gives $h_y(\theta)\ge\beta>1/2$. This is impossible. Thus $\theta\in N$. More generally, every point of the shell $G_{y,R}\setminus F_y$ is on the boundary of $G_{y,t}$ at $t=\dist(\theta,F_y)$ and belongs to $N$ by the same argument. The shells for distinct $y$ are disjoint because the closures of $G_{y,R}$ are disjoint. Consequently,
-\begin{equation}
- \sum_y\mu(G_{y,R}\setminus F_y)\le\mu(N)\le8\rho.
- \label{eq:app-shell}
-\end{equation}
-
-The distance function to a set has metric gradient one almost everywhere outside its closure. The coarea formula, first for regular distance levels and then by approximation, gives
-\begin{equation}
- \int_0^R\Per_\mu(G_{y,t})dt
- \le\mu(G_{y,R}\setminus F_y).
- \label{eq:app-coarea}
-\end{equation}
-Summing \eqref{eq:app-coarea}, using \eqref{eq:app-shell}, and integrating \eqref{eq:app-per} gives \[ c_*R\lambda \le\int_0^R\sum_y\Per_\mu(G_{y,t})dt \le8\rho. \] This is \eqref{eq:generic} and completes the proof of Proposition~\ref{prop:generic}.
-
-\section{Continuity of the categorical experiment}
-\label{app:kl}
-
-We prove Lemma~\ref{lem:kl}. For brevity, write $c_i=\cos\theta_i$, $c'_i=\cos\phi_i$, and similarly $s_i,s'_i$. Since $a\le1/2$, every nonzero atom of $p_\phi$ is at least $1/(8d)$. The inequality $\KL(p\Vert q)\le\chi^2(p,q)$ gives
-\begin{align*}
- \KL(p_\theta\Vert p_\phi)
- &\le \sum_{i,j}
- \frac{(p_\theta(i,j)-p_\phi(i,j))^2}{p_\phi(i,j)}\\
- &\le 8d\sum_{i=1}^d
- \frac{2a^2(c_i-c'_i)^2+2a^2(s_i-s'_i)^2}{16d^2}\\
- &=\frac{a^2}{d}\sum_{i=1}^d
- \big((c_i-c'_i)^2+(s_i-s'_i)^2\big).
-\end{align*}
-The expression in parentheses is the squared chord length between two points on the unit circle. It is at most $\Delta_i^2$, proving \eqref{eq:kl}.
-
-KL tensorizes over independent samples. Pinsker's inequality therefore gives
-\begin{equation}
- \TV(p_\theta^m,p_\phi^m)
- \le a\sqrt{\frac{m}{2d}}\,dist(\theta,\phi).
- \label{eq:app-pinsker}
-\end{equation}
-Choose $c<\sqrt2/15$ in the radius of Lemma~\ref{lem:kl}. Then the right side of \eqref{eq:app-pinsker} is below $1/15$. The probability of any event, including the event that a fixed-seed estimator returns a specified output, changes by at most this total variation distance. This proves the lemma.
-
-\section{The small-basin lemma}
-\label{app:basin}
-
-We prove Lemma~\ref{lem:basin}. Fix $q\in\Delta_k$ and define $u_i$ as in the main text. Let $v(\theta_i)=(\cos\theta_i,\sin\theta_i)$. If \[ L_i(\theta)=\sum_{j=1}^4|q(i,j)-p_\theta(i,j)|, \] then the triangle inequality in each signed pair gives
-\begin{equation}
- \norm{u_i-v(\theta_i)}_2
- \le\frac{2d}{a}L_i(\theta).
- \label{eq:app-ui}
-\end{equation}
-
-We next record the radial projection fact used in \eqref{eq:decode}. For any $u\in\R^2$, there is an angle $\varphi$ such that, for every $\theta$,
-\begin{equation}
- \min\{1,\dist_\T(\theta,\varphi)\}
- \le\pi\norm{u-v(\theta)}_2.
- \label{eq:app-radial}
-\end{equation}
-If $\norm{u}_2<1/2$, the right side is at least $\pi/2$ and the claim is immediate. Otherwise choose $v(\varphi)=u/\norm{u}_2$. Then \[ \norm{v(\theta)-v(\varphi)}_2 \le2\norm{v(\theta)-u}_2. \] For an angular separation $x\in[0,\pi]$, the chord length is $2\sin(x/2)\ge2x/\pi$. Equation~\eqref{eq:app-radial} follows.
-
-Combining \eqref{eq:app-ui} and \eqref{eq:app-radial}, and summing over blocks, yields
-\begin{align*}
- \TV(q,p_\theta)
- &=\frac12\sum_{i,j}|q(i,j)-p_\theta(i,j)|\\
- &\ge\frac{a}{4\pi d}\sum_{i=1}^d
- \min\{1,\dist_\T(\theta_i,\varphi_i)\}.
-\end{align*}
-Mass of $q$ on unused symbols only increases the left side, so the inequality holds for all $q\in\Delta_k$.
-
-For independent uniform angles $\Theta_i$, the circular distance to a fixed $\varphi_i$ is uniform on $[0,\pi]$. Thus, with $Z_i=\min\{1,\dist_\T(\Theta_i,\varphi_i)\}$, \[ \mu_0:=\E Z_i =\frac1\pi\left(\int_0^1x\,dx+\int_1^\pi1\,dx\right) =1-\frac1{2\pi}. \] If $\TV(q,p_\Theta)\le2K\alpha$ and $a=C_0\alpha$, then \[ \frac1d\sum_iZ_i\le\frac{8\pi K}{C_0}. \] Choose $C_0\ge16\pi K/\mu_0$. Hoeffding's inequality gives \[ \Pr\left\{\frac1d\sum_iZ_i\le\frac{\mu_0}{2}\right\} \le\exp\left(-\frac{\mu_0^2d}{2}\right). \] Taking $c_0=\mu_0^2/2$ proves \eqref{eq:smallbasin}.
-
-\section{Isoperimetry on the flat torus}
-\label{app:torus}
-
-We prove Lemma~\ref{lem:torusiso}. Let $\gamma_d$ be standard Gaussian measure on $\R^d$ and define \[ T(x)_i=2\pi\Phi(x_i)\pmod {2\pi}. \] Each coordinate is uniform on the circle, so $T_\#\gamma_d=\mu$. Moreover, \[ \sup_x\left|\frac{d}{dx}2\pi\Phi(x)\right| =\sqrt{2\pi}. \] Taking shortest circular distances can only reduce distance, hence $T$ is $L=\sqrt{2\pi}$-Lipschitz in the product Euclidean metrics.
-
-Fix measurable $E\subseteq\T^d$ and set $A=T^{-1}(E)$. Lipschitzness implies \[ A_t\subseteq T^{-1}(E_{Lt}). \] The Gaussian isoperimetric inequality \citep{borell1975,sudakov1978} states \[ \gamma_d(A_t)\ge \Phi\big(\Phi^{-1}(\gamma_d(A))+t\big). \] Since $\gamma_d(A)=\mu(E)$, we obtain \[ \mu(E_{Lt})\ge \Phi\big(\Phi^{-1}(\mu(E))+t\big). \] Subtracting $\mu(E)$, dividing by $Lt$, and taking a lower limit at zero proves \[ \Per_\mu(E)\ge\frac{\phi(\Phi^{-1}(\mu(E)))}{\sqrt{2\pi}}. \]
-
-For $0<u\le1/2$, standard Gaussian tail bounds imply
-\begin{equation}
- \phi(\Phi^{-1}(u))
- \ge c u\sqrt{\log(1/u)}
- \label{eq:app-profile}
-\end{equation}
-for a universal $c>0$. If $u\le2e^{-c_0d}$ and $d$ is above a universal constant, then $\log(1/u)\ge c_0d/2$. Substitution into \eqref{eq:app-profile} proves \eqref{eq:smalliso}.
-
-\section{Completion of Theorem~\ref{thm:main}}
-\label{app:main}
-
-The application of Proposition~\ref{prop:generic} in the main text uses \[ R=\min\left\{1,\frac{c_2\sqrt d}{a\sqrt m}\right\}. \] Lemma~\ref{lem:kl} verifies sample continuity at this radius after reducing $c_2$ if needed. When the second term exceeds one, Equation~\eqref{eq:app-pinsker} verifies continuity throughout the unit radius because $a\sqrt{m/d}<c_2$.
-
-Proposition~\ref{prop:generic} and Lemma~\ref{lem:torusiso} give \[ R\sqrt d\le C\rho. \] Choose $d_0$ and $\rho_0$ so that $\sqrt d>C\rho$ for $d\ge d_0$ and $\rho\le\rho_0$. Then $R\ne1$, so \[ \frac{c_2d}{a\sqrt m}\le C\rho. \] Rearranging and using $a=C_0\alpha$ gives \[ m\ge \frac{c_2^2}{C^2C_0^2} \frac{d^2}{\alpha^2\rho^2}. \] Finally, for $k\ge8$, $d=\lfloor k/4\rfloor\ge k/8$. Increasing $k_0$ to ensure $d\ge d_0$ proves Theorem~\ref{thm:main}.
-
+\input{appendix}
 
 \end{document}

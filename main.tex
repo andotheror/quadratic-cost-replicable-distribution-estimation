@@ -35,7 +35,6 @@
 \newcommand{\Oh}{\mathcal O}
 \newcommand{\Om}{\Omega}
 
-\runningtitle{Replicable Distribution Estimation}
 \ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
 \begin{document}
 
@@ -49,7 +48,7 @@
 \begin{abstract}
 Estimating a distribution on $k$ symbols to expected total-variation error $\alpha$ needs $\Theta(k/\alpha^2)$ samples.
 Under algorithmic replicability, the private-histogram conversion gives $O(k^2\log(1/\rho)/(\alpha^2\rho^2))$.
-A reduction from agnostic learning gives a lower bound matching the polynomial dependence on all three parameters up to logarithmic factors. We close the logarithmic gap on both sides.
+A reduction from agnostic learning gives a lower bound matching the polynomial dependence on all three parameters up to logarithmic factors. We close the logarithmic gap on both sides. Allowing the sample count to depend on the data reduces the minimax expected count to $\Theta(k^2/(\alpha^2\rho))$.
 Every $\rho$-replicable estimator with expected error at most $\alpha$ requires
 \[
   \Omega\!\left(\frac{k^2}{\alpha^2\rho^2}\right)
@@ -115,6 +114,14 @@ For $k\ge k_0$, $0<\alpha\le\alpha_0$, and $0<\rho\le\rho_0$, every estimator sa
 i.i.d. samples in the worst case.
 \end{theorem}
 
+\begin{theorem}[Expected sample count]\label{thm:stopped}
+Allow each run to stop after a data-dependent number of i.i.d. observations. Require equal output estimates with probability at least $1-\rho$ under shared randomness, with no requirement that the two sample counts agree. For sufficiently large $k$ and sufficiently small $\alpha,\rho>0$, the minimax worst expected number of samples for expected TV loss at most $\alpha$ is
+\[
+ \Theta\left(\frac{k^2}{\alpha^2\rho}\right).
+\]
+\end{theorem}
+The proof in Appendix~\ref{app:stopped} uses one shared Poisson race at all sample sizes. A large lead by the winning point makes a change of winner unlikely. Only near ties typically require the full fixed-sample budget.
+
 Theorem~\ref{thm:tails} closes the remaining logarithmic gap with a matching upper bound and separates the cost of high confidence from the cost of replicability.
 At constant $\alpha$ and $\rho$, replicability changes the alphabet dependence from linear to quadratic.
 Theorem~\ref{thm:main} is stronger than a distribution-free lower bound because it assumes both accuracy and replicability only on the local class \eqref{eq:localclass}.
@@ -156,7 +163,7 @@ Theorem~\ref{thm:main} shows a contrasting phenomenon for estimation: even a con
 
 \section{Related work}
 
-\citet{impagliazzo2022} introduced the shared-randomness definition in \eqref{eq:rep}, under the original name reproducibility, and proved the sharp $\Theta(1/(\alpha^2\rho^2))$ scalar statistical-query rate at constant confidence.
+\citet{impagliazzo2022} introduced the shared-randomness definition in \eqref{eq:rep}, under the original name reproducibility, and gave scalar statistical-query bounds matching up to logarithmic factors in the regime of failure probability $\rho/4$.
 \citet{bun2023} connected replicability with differential privacy and perfect generalization.
 Their generic conversion produced the histogram upper bound \eqref{eq:upper} and motivates the sharp-rate question studied here.
 List and certificate replicability quantify different relaxations of exact shared-seed agreement \citep{dixon2023}.
@@ -169,7 +176,7 @@ Our Proposition~\ref{prop:generic} has a different input and conclusion.
 It starts from expected loss, allows individual canonical cells to be inaccurate on subsets of their volume, and combines an average-distortion budget with small-basin isoperimetry.
 The categorical experiment \eqref{eq:family} can be viewed as uniform coordinate sampling augmented by at most three parameter-independent symbols.
 The key difference from their $N$-coin lower bounds is the guarantee: expected total variation permits a canonical output to be inaccurate on a subset of coordinates and parameters, while their high-probability $\ell_2$ and $\ell_\infty$ guarantees produce bounded-radius cells.
-The secluded-partition framework of \citet{vanderwoude2024} characterizes several forms of list replicability through related geometric objects.
+\citet{vanderwoude2024} relate list replicability to the construction of secluded partitions.
 It does not provide an exact-replicability lower bound for expected $\ell_1$ estimation.
 
 Replicable distribution testing was developed for uniformity, identity, closeness, and independence \citep{liu2024,diakonikolas2025}.
@@ -561,8 +568,8 @@ The toroidal construction is not cosmetic.
 If one works in a parameter cube and applies Euclidean isoperimetry to truncated cells, the external cube boundary has normalized area of order $d$ and can dominate the desired $\sqrt d/\alpha$ internal boundary.
 Periodic sine-cosine encoding removes this loss while keeping every atom within a multiplicative $1\pm O(\alpha)$ factor of uniform and the KL calculation elementary.
 
-Our result concerns the standard fixed-sample definition used for discrete distribution estimation.
-Adaptive expected-sample procedures can behave differently in replicability problems \citep{hopkins2024}.
+Theorem~\ref{thm:main} concerns fixed sample sizes. Theorem~\ref{thm:stopped} shows exactly how early stopping changes the rate.
+Adaptive amplification already gives near-linear dependence on $1/\rho$ in expected sample size. In particular, \citet[Lemma~6.13]{hopkins2024} start from a constant-replicability procedure with a high-probability correctness guarantee and incur logarithmic factors in the amplification. Theorem~\ref{thm:stopped} gives the exact order here, controlling expected total variation directly.
 The exact rate in Corollary~\ref{cor:minimax} concerns samples. Efficiently implementing the joint smoothing sampler is a separate question.
 The constants are deliberately unoptimized because the argument targets the joint dependence on $k$, $\alpha$, and $\rho$.
 For transparency, the basin proof permits $K=4$, $C_0=160$, and hence $\alpha_0\le1/320$ before optimizing any other step.
@@ -570,6 +577,7 @@ The average-distortion principle may be useful for other estimation losses where
 
 \bibliography{references}
 
+\clearpage
 \appendix
 \input{appendix}
 

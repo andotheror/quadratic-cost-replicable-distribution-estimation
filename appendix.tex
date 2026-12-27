@@ -349,3 +349,50 @@ $\max_x|kp_\theta(x)-1|\le a=C_0\alpha$.
 Choose $C=C_0$ in \eqref{eq:localclass} and
 $\alpha_0\le1/(2C_0)$ to ensure $a\le1/2$.
 Increasing $k_0$ to ensure $d\ge d_0$ proves Theorem~\ref{thm:main}.
+
+\section{Stopping when the shared draw is stable}\label{app:stopped}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stopped}]
+For the lower bound let $N$ be the worst expected stopping time. Restrict to the local family of Theorem~\ref{thm:main} at accuracy $2\alpha$. Truncate at $\lceil N/\rho\rceil$ samples and output the uniform distribution in case of timeout. By Markov's inequality the disagreement probability increases by at most $2\rho$. The extra expected loss is at most $C\alpha\rho$, since the total variation distance to the uniform law is at most $C\alpha$ on this family. For sufficiently small $\rho$ we have a fixed-sample procedure with accuracy $2\alpha$ and disagreement at most $3\rho$. Theorem~\ref{thm:main} now gives the claim.
+
+The companion manuscript ``One Cell Determines the Cost of Replicable Mean Estimation'' uses the same stopping principle for general convex error regions under a covariance bound. Here the one-hot observations allow a simpler Gaussian race and a direct expected total variation analysis.
+
+\paragraph{One race shared across all sample sizes.}
+We use the Poisson representation of sampling \citep{maddison2016}. Fix $\sigma=c\alpha/k$ for a small numerical constant $c$. Draw a single public Poisson process of unit intensity on $\R^k\times(0,\infty)$. For any center $x$, let $f_x$ be the density of $N(x,\sigma^2 I_k)$. Order the points $(z,t)$ by $t/f_x(z)$. Write $W_x$ for the location of the first point and $G_x$ for the logarithm of the second time divided by the first. The change of variables $s=t/f_x(z)$ gives intensity $f_x(z)\,dz\,ds$. Thus $W_x$ has density $f_x$ and $\Pr(G_x\le u)=1-e^{-u}$ for $u\ge0$, by the independent exponential waiting times. All candidate empirical centers form a finite set for a finite sampling cap. One can simulate the race by using the maximum of their densities as an integrable envelope and stopping once the next envelope time exceeds all current second times.
+
+For fixed $x,p$ let $s=\|x-p\|_2/\sigma$ and $r=f_p/f_x$. We claim
+\[
+ \Pr(W_x\ne W_p,\ G_x>u)\le C_1 s^4/u^3\qquad(0<u\le1).
+\]
+It suffices to consider $s\le1$ since the probability is at most one. Under $w\sim f_x$, $\log r(w)$ is normal with mean $-s^2/2$ and variance $s^2$. Charge the event $r(w)<1/2$ separately. Its probability is $O(s^4)$ by the fourth moment of $\log r(w)$. Condition on the first $x$-time $a$ and winner $w$ with $r(w)\ge1/2$. A rival location $z$ must have $x$-time between $ae^u$ and $ar(z)/r(w)$. Bounding by the expected number of such rivals, integrating the independent time $a$ of mean one and using $1/r(w)\le2$, the remaining probability is at most
+\[
+ 2\int f_x(w) f_p(z)\,[1-e^u r(w)/r(z)]_+\,dw\,dz .
+\]
+Here $[v]_+=\max(v,0)$. Under this product law $V=\log r(z)-\log r(w)$ is normal with mean $s^2$ and variance $2s^2$. The bracket is at most $(V-u)_+$. Its expectation is at most $\E V^4/u^3=O(s^4/u^3)$. At $u=0$ we similarly get an $O(s)$ bound using $\E|V|$ when $s\le1$.
+
+\paragraph{Stages.} Put $r_0=c'\rho$ for a sufficiently small constant $c'>0$ and let $J$ be the largest nonnegative integer with $r_0 2^{3J/2}\le1$. Visit $j=J,J-1,\ldots,0$, using the empirical distribution $x_j$ of the first
+\[
+ m_j=\left\lceil \sigma^{-2}r_0^{-2}4^{-j}\right\rceil
+\]
+observations. At $j>0$ stop if $G_{x_j}>u_j=r_0 2^{3j/2}$. At $j=0$ stop unconditionally. Return the Euclidean projection of $W_{x_j}$ onto $\Delta_k$.
+
+Imagine computing all stages even if the algorithm stops earlier. Each $x_j$ is independent of the public process. For $s_j=\|x_j-p\|_2/\sigma$ we have $\E s_j^4\le C_2(r_0 2^j)^4$. Indeed, expanding the fourth power of the norm of a sum of centered one-hot vectors leaves only terms with at most two distinct sample indices, each bounded by a constant. Thus the probability of stopping at $j$ with a different winner from $W_p$ is at most
+\[
+ C_3 r_0 2^{-j/2},
+\]
+using the zero-threshold estimate at the last stage. Summation gives at most $\rho/2$ by choice of $c'$. Both runs compare to the same $W_p$, proving replicability.
+
+Reaching stage $j<J$ requires the preceding margin to be at most $u_{j+1}$. Hence the expected sample count is bounded by
+\[
+ m_J+\sum_{j=0}^{J-1}m_j u_{j+1}
+ =O(\sigma^{-2}/r_0),
+\]
+since $4^{-J}=O(r_0^{4/3})$ and the sum after factoring out $\sigma^{-2}/r_0$ is bounded by a geometric series.
+
+\paragraph{Accuracy after stopping.}
+For a fixed stage the expected squared Euclidean distance from $W_{x_j}$ to $p$ is at most $k\sigma^2+1/m_j\le (k+1)\sigma^2$. Projection cannot increase this distance. By Cauchy--Schwarz the projected total variation error has second moment at most $k(k+1)\sigma^2/4$. The same holds for the projected $W_p$. Charge the ideal winner's expected loss once, then apply Cauchy--Schwarz on each exceptional event of stopping with a different winner. The total expected error is at most
+\[
+ C_4 k\sigma\left(1+\sum_{j=0}^J\sqrt{r_0 2^{-j/2}}\right)\le\alpha
+\]
+for small enough $c$. This argument avoids conditioning the Gaussian law on a data-dependent stop.
+\end{proof}
